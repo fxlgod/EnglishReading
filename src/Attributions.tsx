@@ -16,6 +16,12 @@ function isCredit(row: Credit): boolean {
     [row.source_url,row.license_url,row.adaptation_license_url].every(url => url === undefined || safeLink(url));
 }
 
+function isBookDashSource(url?: string): boolean {
+  if (!url) return false;
+  const hostname = new URL(url).hostname;
+  return hostname === 'bookdash.org' || hostname.endsWith('.bookdash.org') || hostname === 'bookdash.github.io';
+}
+
 const licenseNames: Record<string,string> = {project_original:'项目原创',public_domain:'公共领域',
   written_permission:'书面许可','CC-BY':'CC BY','CC-BY-SA':'CC BY-SA',CC0:'CC0'};
 
@@ -53,6 +59,11 @@ export function Attributions() {
             {item.original_title && <p>原作 <span lang="en">{item.original_title}</span></p>}
             <p>{item.attribution_notice ?? item.author}</p>
             <p>{item.modifications}</p>
+            {isBookDashSource(item.source_url) && <p>
+              <a href="https://bookdash.org" aria-label="Book Dash 官方网站">
+                <img src={`${import.meta.env.BASE_URL}bookdash-logo.png`} alt="Book Dash logo" width={150} height={75} style={{display:'block',maxWidth:'100%',height:'auto'}} />
+              </a>
+            </p>}
             <p>{item.source_url && <><a href={item.source_url}>原始来源</a> · </>}
               {item.license_url ? <a href={item.license_url}>{licenseNames[item.kind] ?? item.kind}</a> : (licenseNames[item.kind] ?? item.kind)}
               {item.adaptation_license_url && <> · <a href={item.adaptation_license_url}>译文与改编许可</a></>}</p>

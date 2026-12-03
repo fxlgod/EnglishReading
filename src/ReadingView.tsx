@@ -158,7 +158,6 @@ export function ReadingView({
   return <div className="reader" ref={rootRef}>
     {children}
     <ReadingSettings onChange={applySettings} />
-    <Speech sentences={projection?.speechSentences ?? sentences} onCurrent={setSpeakingId} />
     {translatable.length > 0 && <button type="button" className="filter" aria-pressed={allShown}
       onClick={() => setTranslated(allShown ? new Set() : new Set(translatable.map(sentence => sentence.id)))}>全文译文</button>}
     <div className="reader-body" aria-label="文章正文">
@@ -183,6 +182,7 @@ export function ReadingView({
         </Fragment>;
       })}
     </div>
+    <Speech sentences={projection?.speechSentences ?? sentences} onCurrent={setSpeakingId} />
     {lookup && selection && <section ref={panel} className="lookup" role="dialog" aria-labelledby={headingId}>
       <div className="lookup-head">
         <h2 id={headingId} lang="en">{phrase ? phrase.surface : lookup.token.surface}</h2>

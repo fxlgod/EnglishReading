@@ -159,5 +159,16 @@ export function Reader({ entry }: { entry: Entry }) {
     setAttempt(attempt + 1);
   }}>重试</button></div>;
   if (!article) return <p className="empty" role="status">正在加载正文…</p>;
-  return <><OfflineArticle entry={entry} /><ArticleReading article={article} /></>;
+  const { author, source_url, license_url, modifications } = article.rights;
+  return <>
+    <OfflineArticle entry={entry} />
+    <ArticleReading article={article} />
+    <details>
+      <summary>本文署名与许可</summary>
+      <p>{author}</p>
+      <p>{modifications}</p>
+      {source_url && <p><a href={source_url}>原刊与来源</a></p>}
+      {license_url && <p><a href={license_url}>许可证</a></p>}
+    </details>
+  </>;
 }

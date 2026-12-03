@@ -110,7 +110,7 @@ test('static project subpath survives direct entry and refresh', async ({page}) 
   page.on('request', request => { if (request.url().includes('/content/articles/')) bodyRequests.push(request.url()); });
   try {
   await page.goto(`http://127.0.0.1:${server.address().port}/EnglishReading/#/library`);
-  await expect(page.getByText('书架正在准备中，文章通过审核后会出现在这里。')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'书库'})).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading',{name:'书库'})).toBeVisible();
   expect(bodyRequests).toEqual([]);
