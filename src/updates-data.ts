@@ -8,6 +8,12 @@ type Update = {
 
 // Add entries after verifying a public deployment, newest first.
 export const updates: readonly Update[] = [{
+  version: 'v0.4.0 Beta',
+  date: '2026-12-04',
+  title: '高考综合填空扩充至30篇',
+  body: '高考综合填空由5篇扩充至30篇，新增25篇、250道题，累计300道。新增题目覆盖谓语时态语态与主谓一致、非谓语、词形变化、形容词副词与比较、代词和冠词、介词搭配及定语从句、名词性从句、状语从句等；难度分为基础5篇、标准15篇、进阶5篇。题目提供自动判分、答案与解析，并配有全文翻译和词汇译注。新增题目均通过独立盲解、答案歧义、翻译译注及工程审核。分级阅读继续收录100篇。',
+  articleCount: 100,
+}, {
   version: 'v0.3.0 Beta',
   date: '2026-12-03',
   title: '100篇里程碑版本上线',
