@@ -8,6 +8,12 @@ type Update = {
 
 // Add entries after verifying a public deployment, newest first.
 export const updates: readonly Update[] = [{
+  version: 'v0.5.0 Beta',
+  date: '2026-12-08',
+  title: '网络小说书库扩充至3部',
+  body: '网络小说书库由1部扩充至3部，新增两部完整英语小说：《The Thirteenth Bell》（A2–B1，悬疑冒险，10章）讲述一段围绕电车铃声展开的查证之旅；《The Message Beyond Tomorrow》（B1–B2，科幻悬疑，12章）带读者追查一则来自档案的时间谜题。两部作品均已完成语言质量、中文译注与跨章节连续性审核，并通过必要工程验证。阅读时可使用点词释义、句子及全文翻译、朗读和章节进度保存与恢复。原有100篇分级阅读、30篇高考综合填空（共300题）继续保留。',
+  articleCount: 100,
+}, {
   version: 'v0.4.0 Beta',
   date: '2026-12-04',
   title: '高考综合填空扩充至30篇',
