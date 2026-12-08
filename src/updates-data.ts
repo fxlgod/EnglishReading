@@ -8,6 +8,12 @@ type Update = {
 
 // Add entries after verifying a public deployment, newest first.
 export const updates: readonly Update[] = [{
+  version: 'v0.6.0 Beta',
+  date: '2026-12-08',
+  title: '新增中文文章梗概',
+  body: '现有100篇正式分级阅读文章均新增中文梗概，覆盖A1至C1（A1 14篇、A2 20篇、B1 40篇、B2 24篇、C1 2篇；当前暂无C2文章）。梗概位于正文末尾并默认折叠，可在读完后展开核对整体理解。今后新增的分级阅读文章也必须提供经过独立审核的中文梗概。先独立阅读，再主动概括，最后核对理解。',
+  articleCount: 100,
+}, {
   version: 'v0.5.0 Beta',
   date: '2026-12-08',
   title: '网络小说书库扩充至3部',

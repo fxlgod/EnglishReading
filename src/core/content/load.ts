@@ -2,6 +2,7 @@ import type { Article, Entry, Manifest } from './types.ts';
 
 import { admissionTime, contentId, publicText } from './metadata.ts';
 const digestPattern = /^[a-f0-9]{64}$/;
+const summaryPlaceholder = /(?:TODO|TBD|PLACEHOLDER|待补充|待填写|占位符|梗概待审核|未完成)/iu;
 
 function validEntry(entry: Entry): boolean {
   return entry != null && typeof entry.id === 'string' && contentId.test(entry.id) &&
@@ -62,7 +63,9 @@ export function createContentLoader(base: URL) {
       const article: Article = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
       if (article?.schema_version !== 2 || article.id !== entry.id || article.revision !== entry.revision ||
           article.summary_zh !== entry.summary_zh || article.admitted_at !== entry.admitted_at ||
-          article.featured !== entry.featured || !Array.isArray(article.paragraphs) || !article.paragraphs.length) {
+          article.featured !== entry.featured || typeof article.reading_summary_zh !== 'string' ||
+          !publicText(article.reading_summary_zh, 1000) || summaryPlaceholder.test(article.reading_summary_zh) ||
+          !Array.isArray(article.paragraphs) || !article.paragraphs.length) {
         throw new Error('Invalid or unsupported article');
       }
       return article;

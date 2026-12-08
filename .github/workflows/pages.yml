@@ -28,6 +28,7 @@ jobs:
       - run: npm run typecheck
       - run: npx --no-install vitest run
       - run: node --test tests/content/semantic_preflight.test.mjs tests/content/sentence_boundaries.test.mjs
+      - run: node --test tests/content/pipeline.test.mjs tests/content/production.test.mjs
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v4
         with:

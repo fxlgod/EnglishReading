@@ -16,6 +16,7 @@ export type ReadingSelection = { sentence: Sentence; token: Token; phrase: Phras
 type RenderText = (sentence: Sentence, renderWord: (token: Token) => ReactNode) => ReactNode;
 
 type ReadingViewProps = {
+  readingSummary?: string;
   paragraphs: readonly { sentences: readonly Sentence[] }[];
   rootRef: RefObject<HTMLDivElement | null>;
   children?: ReactNode;
@@ -81,7 +82,7 @@ function SentenceLine({ sentence, translated, toggle, select, lookup, renderText
 }
 
 export function ReadingView({
-  paragraphs, rootRef, children, vocabulary, projection, layout, canLookup, canTranslate,
+  readingSummary, paragraphs, rootRef, children, vocabulary, projection, layout, canLookup, canTranslate,
 }: ReadingViewProps) {
   const applySettings = useCallback((values: {fontSize:number; lineHeight:number; readingWidth:number; theme:'light'|'dark'|'system'}) => {
     const reader = rootRef.current;
@@ -181,6 +182,18 @@ export function ReadingView({
           {layout?.breaks_after.includes(index+1) && <hr aria-label="分场线" />}
         </Fragment>;
       })}
+      {readingSummary !== undefined && <details className="reading-summary">
+        <summary>
+          <span className="reading-summary-label">
+            <strong>文章梗概</strong>
+            <span>读完了吗？检查一下自己是否正确理解了文章。</span>
+          </span>
+          <span className="reading-summary-chevron" aria-hidden="true" />
+        </summary>
+        <div className="reading-summary-content" lang="zh-CN">
+          <p>{readingSummary}</p>
+        </div>
+      </details>}
     </div>
     <Speech sentences={projection?.speechSentences ?? sentences} onCurrent={setSpeakingId} />
     {lookup && selection && <section ref={panel} className="lookup" role="dialog" aria-labelledby={headingId}>

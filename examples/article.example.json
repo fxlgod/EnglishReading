@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "id": "fixture-mia-window",
+  "revision": 1,
+  "status": "fixture",
+  "title_en": "A Small Morning",
+  "title_zh": "一个平常的早晨",
+  "level": "A1",
+  "primary_topic": "daily_life",
+  "tags": [
+    "morning"
+  ],
+  "source_type": "ai_original",
+  "fiction": true,
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Mia opens the window.",
+          "separator_after": "",
+          "translation_zh": "米娅打开窗户。",
+          "tokens": [
+            {
+              "start": 0,
+              "end": 3,
+              "surface": "Mia",
+              "lemma": "Mia",
+              "pos": "proper noun",
+              "gloss_zh": "米娅（人名）"
+            },
+            {
+              "start": 4,
+              "end": 9,
+              "surface": "opens",
+              "lemma": "open",
+              "pos": "verb",
+              "gloss_zh": "打开"
+            },
+            {
+              "start": 10,
+              "end": 13,
+              "surface": "the",
+              "lemma": "the",
+              "pos": "determiner",
+              "gloss_zh": "这个（特指）"
+            },
+            {
+              "start": 14,
+              "end": 20,
+              "surface": "window",
+              "lemma": "window",
+              "pos": "noun",
+              "gloss_zh": "窗户"
+            }
+          ],
+          "phrases": []
+        }
+      ]
+    }
+  ],
+  "rights": {
+    "kind": "project_original",
+    "author": "Planning fixture",
+    "evidence_ref": "examples/article.example.json (original fixture only)",
+    "modifications": "Original demonstration",
+    "territory_review": "Fixture only; not approved for corpus",
+    "review_date": "2026-11-18",
+    "original_work_id": "fixture-mia-window"
+  },
+  "review": {
+    "producer_id": "plan-fixture",
+    "level_reason": "Single simple sentence; too short for a formal article",
+    "result": "pending"
+  },
+  "summary_zh": "米娅打开窗户，故事从这个普通的早晨开始。",
+  "reading_summary_zh": "米娅打开窗户，开始了一个平常早晨里的新一天。",
+  "featured": false,
+  "admitted_at": "2026-11-18T00:00:00Z"
+}

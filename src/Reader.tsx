@@ -121,7 +121,7 @@ function ArticleReading({ article }: { article: Article }) {
     });
   }
 
-  return <ReadingView paragraphs={article.paragraphs} rootRef={rootRef} vocabulary={{isSaved, toggle: toggleVocabulary}}>
+  return <ReadingView readingSummary={article.reading_summary_zh} paragraphs={article.paragraphs} rootRef={rootRef} vocabulary={{isSaved, toggle: toggleVocabulary}}>
     {temporary && <p role="alert">本机存储不可用，当前仅为临时记录，关闭页面后可能丢失。请检查浏览器存储设置。</p>}
     {resumeNotice && <p role="status">{resumeNotice}</p>}
     <div className="reader-actions"><button type="button" className="filter" onClick={() => { void (favorite ? remove('favorites', article.id) : put('favorites', {articleId: article.id, createdAt: new Date().toISOString()})); }}>{favorite ? '取消收藏文章' : '收藏文章'}</button>
@@ -162,7 +162,7 @@ export function Reader({ entry }: { entry: Entry }) {
   const { author, source_url, license_url, modifications } = article.rights;
   return <>
     <OfflineArticle entry={entry} />
-    <ArticleReading article={article} />
+    <ArticleReading key={article.id} article={article} />
     <details>
       <summary>本文署名与许可</summary>
       <p>{author}</p>

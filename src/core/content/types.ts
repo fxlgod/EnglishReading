@@ -28,6 +28,7 @@ export interface ArticleSummary {
 
 export interface Article extends ArticleSummary {
   schema_version: 2;
+  reading_summary_zh: string;
   paragraphs: { sentences: Sentence[] }[];
   rights: { kind: string; author: string; source_url?: string; license_url?: string; modifications: string };
 }

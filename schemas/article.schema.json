@@ -494,6 +494,11 @@
       "minLength": 1,
       "maxLength": 240
     },
+    "reading_summary_zh": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
     "featured": {
       "type": "boolean"
     },
@@ -519,6 +524,7 @@
     "rights",
     "review",
     "summary_zh",
+    "reading_summary_zh",
     "featured"
   ],
   "allOf": [

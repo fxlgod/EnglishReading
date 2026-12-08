@@ -34,8 +34,12 @@ function requireText(value, field = 'article') {
   }
 }
 
+export function validReadingSummary(value) {
+  return publicText(value, 1000) && !/(?:TODO|TBD|PLACEHOLDER|待补充|待填写|占位符|梗概待审核|未完成)/iu.test(value);
+}
+
 function projectArticle(source) {
-  const { id, revision, title_en, title_zh, level, primary_topic, tags, source_type, fiction, summary_zh, featured, admitted_at, series } = source;
+  const { id, revision, title_en, title_zh, level, primary_topic, tags, source_type, fiction, summary_zh, reading_summary_zh, featured, admitted_at, series } = source;
   const { kind, author, source_url, license_url, modifications } = source.rights;
   for (const url of [source_url, license_url]) {
     if (url !== undefined) require(new URL(url).protocol === 'https:' && !new URL(url).username && !new URL(url).password, `${id}: unsafe attribution URL`);
@@ -43,7 +47,7 @@ function projectArticle(source) {
   const summary = { id, revision, title_en, title_zh, level, primary_topic, tags, source_type, fiction, summary_zh, featured, admitted_at, ...(series && { series }) };
   return {
     summary,
-    article: { schema_version: 2, ...summary, paragraphs: source.paragraphs, rights: { kind, author, source_url, license_url, modifications } },
+    article: { schema_version: 2, ...summary, reading_summary_zh, paragraphs: source.paragraphs, rights: { kind, author, source_url, license_url, modifications } },
   };
 }
 
@@ -52,6 +56,7 @@ export async function inspectArticle(raw, mode, reviews, sources = new Map(), us
   require(validateSchema(source), ajv.errorsText(validateSchema.errors));
   requireText(source);
   require(publicText(source.summary_zh, 240), 'invalid summary_zh');
+  require(validReadingSummary(source.reading_summary_zh), 'invalid reading_summary_zh');
   if (mode !== 'staging') require(admissionTime(source.admitted_at), 'invalid admitted_at');
   const { id, revision, series, rights, source_type: sourceType, review } = source;
   require(idPattern.test(id) && Number.isSafeInteger(revision), 'invalid article ID or revision');
@@ -65,6 +70,22 @@ export async function inspectArticle(raw, mode, reviews, sources = new Map(), us
     require(evidence.id === id && evidence.revision === revision && evidence.sha256 === hash(raw) &&
       evidence.admitted_at === source.admitted_at && evidence.featured === source.featured &&
       evidence.producer_id === review.producer_id && evidence.independent_reviewer_id === review.independent_reviewer_id, `${id}: review evidence does not match source bytes`);
+    const summaryReview = evidence.reading_summary_review;
+    const summaryReport = summaryReview?.report;
+    require(summaryReview?.article_id === id && Number.isSafeInteger(summaryReview.revision) &&
+      summaryReview.revision === revision && summaryReview.article_sha256 === hash(raw) &&
+      /^[a-f0-9]{64}$/.test(summaryReview.source_sha256) &&
+      summaryReview.summary_sha256 === hash(source.reading_summary_zh) &&
+      typeof summaryReview.producer_id === 'string' && summaryReview.producer_id.trim() &&
+      typeof summaryReview.independent_reviewer_id === 'string' && summaryReview.independent_reviewer_id.trim() &&
+      summaryReview.producer_id !== summaryReview.independent_reviewer_id && summaryReview.decision === 'pass' &&
+      summaryReview.reviewed_full_source === true && summaryReview.report_sha256 === hash(json(summaryReport)) &&
+      summaryReport?.id === id && summaryReport.revision === summaryReview.source_revision &&
+      summaryReport.source_sha256 === summaryReview.source_sha256 &&
+      summaryReport.summary_sha256 === summaryReview.summary_sha256 &&
+      summaryReport.reviewed_full_source === true && summaryReport.decision === 'pass' &&
+      Array.isArray(summaryReport.findings) && summaryReport.findings.length === 0,
+      `${id}: reading summary lacks bound independent review evidence`);
   }
   const sentenceIds = new Set();
   let word_count = 0;
