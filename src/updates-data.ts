@@ -2,12 +2,20 @@ type Update = {
   version: string;
   date: string;
   title: string;
+  notice?: string;
   body: string;
   articleCount: number;
 };
 
 // Add entries after verifying a public deployment, newest first.
 export const updates: readonly Update[] = [{
+  version: 'v0.7.0 Beta',
+  date: '2026-12-12',
+  title: '书库新增 100 篇，English Reading UI 2.0 上线',
+  notice: '新上 100 篇',
+  body: '书库从 100 篇增至 200 篇，首次收录 C2 文章。新入库的 100 篇中，A1 有 6 篇，A2 有 20 篇，B1 有 30 篇，B2 有 26 篇，C1 有 14 篇，C2 有 4 篇。进入文章书库，把排序切到“最新入库”，就能从新文章读起。\n\n在右上角打开设置，可以试试素雅书卷、现代极简、复古纸质和静谧夜读。字号、行距、阅读宽度和主题会自动保存在当前浏览器。\n\n读文章或小说时，点“专注阅读”即可收起导航，点词和句译仍然可用。点“退出专注”或按 Esc 即可回来。生词本也有了独立入口，文章、小说和填空练习中收藏的词都可以一起检索。',
+  articleCount: 200,
+}, {
   version: 'v0.6.0 Beta',
   date: '2026-12-08',
   title: '新增中文文章梗概',

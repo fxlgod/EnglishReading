@@ -84,7 +84,7 @@
     "P4-01": {
       "status": "doing",
       "evidence": null,
-      "notes": "Goal100 subgoal complete: formal catalog 100/100, levels A1 14/A2 20/B1 40/B2 24/C1 2/C2 0; final content, plan, typecheck, tests, build and serial E2E passed. The locked P4-01 milestone of 300 cumulative articles remains in progress at 100/300. Repository npm run lint reports issues in work/ helper scripts; scoped src/tools/tests lint passed."
+      "notes": "GOALREAD150 complete; nested GOALREAD200 complete at exactly 200/200, 50 net new formal additions. All 50 new receipts passed exact independent gpt-6-luna review and full-source Chinese summary review; receipt/evidence hashes verified. CEFR A1:20/A2:40/B1:70/B2:50/C1:16/C2:4. npm run build and build:pages, typecheck, npm test, test:e2e, content:validate, check_plan and scoped lint pass; public snapshot refreshed to 200. Repository-wide npm run lint reports 7,720 workspace errors; GOALREAD200 was local only until the separate UI2 release on 2026-12-12."
     },
     "P4-02": {
       "status": "pending",
@@ -157,38 +157,38 @@
   "release": {
     "status": "published",
     "url": "https://fxlgod.github.io/EnglishReading/",
-    "approval": "2026-12-08 用户明确授权部署 v0.6.0 中文文章梗概功能",
+    "approval": "2026-12-12 用户明确授权按现有流程部署 UI 2.0，包含新增 100 篇与更新公告",
     "latest_deployment": {
       "status": "success",
-      "commit": "162327d93ca6869cab58eb6c5404c510507c872a",
-      "previous_commit": "6ee0f47e2dd6350c6f2fc7b4eb0dc6c4e38585a1",
-      "workflow_run_id": 48092513079,
-      "workflow_url": "https://github.com/fxlgod/EnglishReading/actions/runs/48092513079",
+      "commit": "86af10149d935f9e05b932a377edd9b9e191ef03",
+      "previous_commit": "973f3516c4fc873c25ba184db58f974cc3ee9782",
+      "workflow_run_id": 48952049924,
+      "workflow_url": "https://github.com/fxlgod/EnglishReading/actions/runs/48952049924",
       "url": "https://fxlgod.github.io/EnglishReading/",
-      "content_version": "90c9e17cc55be8c6df80504a804ca7ab5b6e05677fa8f5821a1e34d4f00ff10d",
-      "articles": 100,
+      "content_version": "cfe7c5ca7cb2b2d643a8592b9aa2e7c46bc2de59b62695d8a4d056a19772d203",
+      "articles": 200,
       "novels": 3,
       "novel_chapters": 25,
       "grammar_exercises": 30,
       "grammar_blanks": 300,
-      "deployed_at": "2026-12-08T15:21:55Z",
-      "evidence": "docs/evidence/GOALREADINGSUMMARY-public-deployment-20261208.md",
-      "changelog_version": "v0.6.0 Beta",
-      "rollback_commit": "6ee0f47e2dd6350c6f2fc7b4eb0dc6c4e38585a1"
+      "deployed_at": "2026-12-12T08:24:53Z",
+      "evidence": "docs/evidence/UI2.md",
+      "changelog_version": "v0.7.0 Beta",
+      "rollback_commit": "973f3516c4fc873c25ba184db58f974cc3ee9782"
     }
   },
   "content": {
-    "approved": 100,
+    "approved": 200,
     "grammar_exercises": 30,
     "grammar_blanks": 300,
     "new_grammar_exercises": 25,
     "counts": {
-      "A1": 14,
-      "A2": 20,
-      "B1": 40,
-      "B2": 24,
-      "C1": 2,
-      "C2": 0
+      "A2": 40,
+      "B1": 70,
+      "B2": 50,
+      "C2": 4,
+      "A1": 20,
+      "C1": 16
     }
   },
   "maintenance": {

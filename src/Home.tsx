@@ -1,3 +1,4 @@
+import { updates } from './updates-data';
 import { Landscape } from './Landscape';
 import { ArticleCard, topics } from './ArticleCard';
 import { Icon } from './Icon';
@@ -55,7 +56,9 @@ export function Home() {
     </section>
     {temporary && <p role="alert">本机存储不可用，当前仅为临时记录，关闭后可能丢失。</p>}
     <section className="section" id="explore">
-      <div className="section-heading"><h2>探索文章</h2>
+      <div className="section-heading"><div className="explore-title"><h2>探索文章</h2>
+          {updates[0]?.notice && <a href="#/updates">{updates[0].notice}<Icon name="arrow" size={15} /></a>}
+        </div>
         {!!featured?.length && <a className="secondary" href="#featured">编辑精选</a>}
         {series.length>0 && <a className="secondary" href="#series">连载故事</a>}
         <label className="search-box"><Icon name="search" /><input aria-label="搜索文章" id="search" className="search" type="search" value={query} onChange={event=>{setQuery(event.target.value);setVisibleLimit(explorePageSize);}} placeholder="搜索中英文标题或标签" /></label>
