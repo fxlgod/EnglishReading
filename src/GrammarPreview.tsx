@@ -10,7 +10,7 @@ import { grammarProjection } from './core/extensions/grammar-projection';
 import { extensionPersonalStore as store } from './core/extensions/personal-store';
 import { personalKey } from './core/extensions/personal-contract';
 import type { Attempt, Draft, ExtensionWord, ScoreBinding } from './core/extensions/personal-contract';
-import { getTheme } from './theme';
+
 import './grammar.css';
 
 type Card = {exercise:GrammarExercise;draft?:Draft;latest?:Attempt;submitted:boolean};
@@ -30,8 +30,6 @@ function statusNotice(status:Awaited<ReturnType<typeof store.save>>) {
 }
 
 export default function GrammarPage({id}:{id:string|undefined}) {
-  const [dark,setDark]=useState(false);
-  useEffect(()=>{void getTheme().then(setDark);},[]);
   const [data,setData]=useState<PageData>();
   const [error,setError]=useState('');
   const [retry,setRetry]=useState(0);
@@ -74,23 +72,19 @@ export default function GrammarPage({id}:{id:string|undefined}) {
     void load().then(result=>{if(active)setData(result);},error=>{if(active)setError(message(error));});
     return ()=>{active=false;};
   },[id,retry]);
-  return <div className="app grammar-preview" data-theme={dark?'dark':'light'}>
-    <a className="skip" href="#grammar-main" onClick={event=>{event.preventDefault();mainRef.current?.focus();}}>跳到正文</a>
-    <header className="header"><a href="#/" className="brand">EnglishReading</a>
-      <nav aria-label="页面导航"><a href="#/grammar">语法填空</a><a href="#/library">分级书库</a></nav>
-    </header>
-    <main id="grammar-main" ref={mainRef} tabIndex={-1} className="library-main">
+  return <main id="grammar-main" ref={mainRef} tabIndex={-1} className="library-main grammar-preview">
       {error?<div role="alert" className="empty">{error} <button type="button" onClick={()=>{setError('');setRetry(count=>count+1);}}>重试</button></div>:
         !data?<p role="status">正在加载练习…</p>:
-        data.kind==='index'?<section className="section">{preview && <p className="kicker">开发预览 · 虚构夹具</p>}<h1>语法填空</h1>
+        data.kind==='index'?<section className="section">{preview && <p className="kicker">开发预览 · 虚构夹具</p>}<h1>语法填空</h1><p className="intro">综合填空 · 每套独立保存作答进度</p>
           {data.notice && <p role="status">{data.notice}</p>}
           {data.offlineMisses>0 && <p role="status">离线时仅显示已保存的试题信息。联网后可查看完整目录。</p>}
-          {data.cards.length>0 ? <div className="article-grid grammar-catalogue">{data.cards.map(({exercise,draft,latest,submitted})=>{
+          {data.cards.length>0 ? <div className="article-grid grammar-catalogue">{data.cards.map(({exercise,draft,latest,submitted},index)=>{
             const continuing=!!draft && !submitted && (draft.revealed || draft.inputs.some(item=>item.input.trim()) || !!latest);
             const action=continuing?'继续练习':submitted?'查看成绩':latest?'打开练习':'开始练习';
             return <article className="article-card" key={exercise.id}>
+              <div className="meta"><span className="tag">练习 {index+1}</span>{exercise.blanks.length} 空 · {exercise.difficulty}</div>
               <h2 lang="en">{exercise.title}</h2>
-              <p>{exercise.blanks.length} 空 · {exercise.difficulty}</p>
+
               {exercise.knowledge_tags.length>0 && <p>考点：{exercise.knowledge_tags.slice(0,3).join('、')}</p>}
               <p>{continuing?'练习中':latest?'已完成':'未开始'}
                 {latest && <> · {latest.revealed?'最近学习成绩':'最近无提示成绩'} {latest.score} / {latest.maxScore}</>}</p>
@@ -98,8 +92,7 @@ export default function GrammarPage({id}:{id:string|undefined}) {
             </article>;
           })}</div>:!data.offlineMisses && <p className="empty">暂无可用练习。</p>}
         </section>:<Exercise data={data}/>}
-    </main>
-  </div>;
+    </main>;
 }
 
 function Exercise({data}:{data:Extract<PageData,{kind:'exercise'}>}) {
@@ -219,7 +212,7 @@ function Exercise({data}:{data:Extract<PageData,{kind:'exercise'}>}) {
       <button type="button" className="filter" onClick={()=>void confirm()} disabled={busy}>{confirmation==='restart'?'确认清空并重新开始':confirmation==='retry'?'确认开始复练':'确认查看原文'}</button>
       <button type="button" className="filter" onClick={()=>setConfirmation(null)} disabled={busy}>取消</button>
     </div>}
-    <ReadingView key={study?'study':'practice'} paragraphs={passage.paragraphs} rootRef={rootRef} vocabulary={vocabulary}
+    <ReadingView exercise key={study?'study':'practice'} paragraphs={passage.paragraphs} rootRef={rootRef} vocabulary={vocabulary}
       canLookup={study?undefined:projection.canLookup} canTranslate={study?undefined:projection.canTranslate}
       projection={study?undefined:{speechSentences:projection.speechSentences,renderText:(sentence,renderWord)=>{
         let cursor=0;
@@ -255,7 +248,6 @@ function Exercise({data}:{data:Extract<PageData,{kind:'exercise'}>}) {
     </section>}
   </section>;
 }
-
 
 function category(attempt:Attempt) {
   return attempt.revealed?'学习记录':attempt.reviewBlankIds?'错题复练':'无提示成绩';

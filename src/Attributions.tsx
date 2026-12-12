@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import './style.css';
 
 type Credit = {id:string; title_en:string; author:string; kind:string; modifications:string;
   source_url?:string; license_url?:string; original_title?:string; attribution_notice?:string; adaptation_license_url?:string};
@@ -43,10 +42,7 @@ export function Attributions() {
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, [attempt]);
-  return <div className="app">
-    <a className="skip" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus(); }}>跳到主要内容</a>
-    <header className="header"><a className="brand" href="#">EnglishReading</a><nav aria-label="页面导航"><a href="#/library">书库</a></nav></header>
-    <main id="main" tabIndex={-1} className="library-main"><section className="section">
+  return <main id="main" tabIndex={-1} className="library-main"><section className="section">
       <h1>来源与许可</h1>
       <p>这里列出已发布文章的原作、作者、来源、适用许可和改动说明。译文与改编的许可按各条目所示。</p>
       <p>项目代码及平台原创文本的复用许可仍待负责人批准。</p>
@@ -74,6 +70,5 @@ export function Attributions() {
             <button className="filter" disabled={page*24>=credits.length} onClick={() => setPage(page+1)}>下一页</button>
           </div>}
         </>}
-    </section></main>
-  </div>;
+    </section></main>;
 }

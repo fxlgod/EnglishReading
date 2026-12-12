@@ -1,3 +1,4 @@
+import { Cover } from './Cover';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ReadingView } from './ReadingView';
 import type { ReadingSelection } from './ReadingView';
@@ -7,7 +8,7 @@ import { emptyRecords, personalKey } from './core/extensions/personal-contract';
 import type { ExtensionWord, PersonalRecords } from './core/extensions/personal-contract';
 import { extensionPersonalStore as storage } from './core/extensions/personal-store';
 import { novelResume } from './core/extensions/personal-overview';
-import { getTheme } from './theme';
+
 import { useOfflineApp } from './offline-client';
 import './novel.css';
 
@@ -24,7 +25,6 @@ export default function Novel({workId,chapterId}: {workId?:string;chapterId?:str
   const [data,setData]=useState<Page>();
   const [error,setError]=useState('');
   const [retry,setRetry]=useState(0);
-  const [dark,setDark]=useState(false);
   const main=useRef<HTMLElement>(null);
 
   useLayoutEffect(()=>{
@@ -34,7 +34,6 @@ export default function Novel({workId,chapterId}: {workId?:string;chapterId?:str
     history.scrollRestoration='manual';
     return ()=>{history.scrollRestoration=previous;};
   },[chapterId]);
-  useEffect(()=>{ void getTheme().then(setDark); },[]);
   useEffect(()=>{
     let active=true;
     async function load():Promise<Page> {
@@ -51,22 +50,17 @@ export default function Novel({workId,chapterId}: {workId?:string;chapterId?:str
     return ()=>{active=false;};
   },[workId,chapterId,retry]);
 
-  return <div className="app" data-theme={dark?'dark':'light'}>
-    <a className="skip" href="#novel-main" onClick={event=>{event.preventDefault();main.current?.focus();}}>跳到主要内容</a>
-    <header className="header"><a className="brand" href="#/">EnglishReading</a>
-      <nav aria-label="页面导航"><a href={shelf}>小说书架</a><a href="#/library">分级书库</a><a href="#/personal">我的阅读</a></nav>
-    </header>
-    <main id="novel-main" className="section library-main" ref={main} tabIndex={-1}>
+  return <main id="novel-main" className="section library-main" ref={main} tabIndex={-1}>
       {error ? <p className="empty" role="alert">{error} <button onClick={()=>{setError('');setRetry(retry+1);}}>重试</button></p> :
         !data ? <p role="status" className="empty">正在加载小说…</p> :
         'works' in data ? <><h1>小说书架</h1>{data.works.length===0 ? <p className="empty">暂无已发布小说。</p> :
-          <div className="article-grid">{data.works.map(work=><article className="article-card" key={work.id}>
+          <div className="article-grid novel-grid">{data.works.map(work=><article className="article-card" key={work.id}>
+            <Cover id={work.id} /><span className="note">{work.chapters.length} 个阅读单元</span>
             <h2 lang="en"><a href={novelLink(work.id)}>{work.title_en}</a></h2>
             <p>{work.title_zh} · {work.author}</p><p>{work.synopsis_zh}</p>
           </article>)}</div>}</> :
           <WorkReading work={data.work} chapter={data.chapter} />}
-    </main>
-  </div>;
+    </main>;
 }
 
 function Rights({work}: {work:NovelWork}) {
@@ -118,7 +112,6 @@ function WorkReading({work,chapter}: {work:NovelWork;chapter?:NovelChapter}) {
   const label=(i:number)=>work.unit_titles?.[i] ?? `第 ${i+1} 单元`;
   return <>
     <nav className="chapter-nav" aria-label="当前位置"><a href={shelf}>小说书架</a>
-      {chapter && <a href={novelLink(work.id)}>作品目录</a>}
     </nav>
     {chapter ? <><p className="note" lang="en">{work.title_en} · {chapter.level}</p><h1>{chapter.title}</h1></> :
       <><h1 lang="en">{work.title_en}</h1><p>{work.title_zh} · {work.author}</p><p>{work.synopsis_zh}</p></>}
@@ -182,7 +175,7 @@ function ChapterText({chapter,records,ready,refresh,report}: {
     }
     function track() {
       const scrollY=window.scrollY;
-      if(restoring || scrollY===lastScrollY)return;
+      if(!root.current || restoring || scrollY===lastScrollY)return;
       lastScrollY=scrollY;
       const line=lines.find(item=>item.getBoundingClientRect().bottom>100 && item.getBoundingClientRect().top<innerHeight);
       const id=line?.dataset.sentenceId;
@@ -210,7 +203,7 @@ function ChapterText({chapter,records,ready,refresh,report}: {
       gloss:span.gloss_zh,sentence:sentence.text,createdAt:new Date().toISOString()};
   }
   const words=new Set(records.vocab.map(personalKey));
-  return <ReadingView paragraphs={chapter.paragraphs} rootRef={root} layout={chapter.layout} vocabulary={{
+  return <ReadingView directory={novelLink(chapter.work_id)} paragraphs={chapter.paragraphs} rootRef={root} layout={chapter.layout} vocabulary={{
     isSaved:selection=>words.has(personalKey(vocabularyRow(selection))),
     toggle:selection=>{
       const word=vocabularyRow(selection);

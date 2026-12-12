@@ -1,5 +1,7 @@
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode, RefObject } from 'react';
+import { Icon } from './Icon';
+import { useSettings } from './theme';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { Speech } from './Speech';
 import type { SpeechSentence } from './Speech';
 import { ReadingSettings } from './ReadingSettings';
@@ -17,6 +19,8 @@ type RenderText = (sentence: Sentence, renderWord: (token: Token) => ReactNode) 
 
 type ReadingViewProps = {
   readingSummary?: string;
+  exercise?: boolean;
+  directory?: string;
   paragraphs: readonly { sentences: readonly Sentence[] }[];
   rootRef: RefObject<HTMLDivElement | null>;
   children?: ReactNode;
@@ -82,20 +86,11 @@ function SentenceLine({ sentence, translated, toggle, select, lookup, renderText
 }
 
 export function ReadingView({
-  readingSummary, paragraphs, rootRef, children, vocabulary, projection, layout, canLookup, canTranslate,
+  directory, exercise, readingSummary, paragraphs, rootRef, children, vocabulary, projection, layout, canLookup, canTranslate,
 }: ReadingViewProps) {
-  const applySettings = useCallback((values: {fontSize:number; lineHeight:number; readingWidth:number; theme:'light'|'dark'|'system'}) => {
-    const reader = rootRef.current;
-    if (!reader) return;
-    reader.style.setProperty('--reading-font-size', values.fontSize + 'px');
-    reader.style.setProperty('--reading-line-height', String(values.lineHeight));
-    reader.style.setProperty('--reading-width', values.readingWidth + 'ch');
-    const app = reader.closest<HTMLElement>('.app');
-    if (app && values.theme !== 'system') {
-      app.dataset.theme = values.theme;
-      window.dispatchEvent(new CustomEvent('reading-theme-change', {detail: values.theme}));
-    }
-  }, [rootRef]);
+  const {values,ready,update}=useSettings();
+  const focused=values.focus && !exercise;
+  const style={'--reading-font-size':values.fontSize+'px','--reading-line-height':values.lineHeight,'--reading-width':values.readingWidth+'ch'} as CSSProperties;
   const [translated, setTranslated] = useState(() => new Set<string>());
   const [selectedLookup, setLookup] = useState<Lookup | null>(null);
   const [meaning, setMeaning] = useState(0);
@@ -156,11 +151,26 @@ export function ReadingView({
     };
   }, [lookup]);
 
-  return <div className="reader" ref={rootRef}>
+  useEffect(()=>{
+    if (!focused || lookup) return;
+    function exit(event:KeyboardEvent) {
+      if (event.key==='Escape' && !event.defaultPrevented) update('focus',false);
+    }
+    document.addEventListener('keydown',exit);
+    return ()=>document.removeEventListener('keydown',exit);
+  },[focused,lookup,update]);
+
+  return <div className="reader" ref={rootRef} style={style} data-focus={focused}>
     {children}
-    <ReadingSettings onChange={applySettings} />
+    <div className="reader-toolbar">
+    {directory && <a className="directory" href={directory} title="作品目录" aria-label="作品目录"><Icon name="book" size={18} /></a>}
+    <ReadingSettings />
+    {!exercise && <button className="filter focus-mode" type="button" disabled={!ready} aria-pressed={focused} onClick={()=>update('focus',!focused)}>
+      <Icon name={focused?'exit':'focus'} size={17} />{focused?'退出专注':'专注阅读'}
+    </button>}
     {translatable.length > 0 && <button type="button" className="filter" aria-pressed={allShown}
       onClick={() => setTranslated(allShown ? new Set() : new Set(translatable.map(sentence => sentence.id)))}>全文译文</button>}
+    </div>
     <div className="reader-body" aria-label="文章正文">
       {paragraphs.map(({ sentences },index) => {
         const Block=layout?.blockquote.includes(index+1)?'blockquote':'p';

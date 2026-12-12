@@ -159,4 +159,5 @@ export async function restore(data: Snapshot, mode: 'merge' | 'replace') {
   if (mode === 'replace') memory.clear();
   if (mode === 'replace' || memory.size === 0) temporary = false;
   window.dispatchEvent(new Event('reading-storage-change'));
+  window.dispatchEvent(new Event('reading-settings-restored'));
 }

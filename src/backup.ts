@@ -1,3 +1,4 @@
+import { isTheme } from './theme';
 import type { Snapshot, Table } from './storage';
 
 export const limit = 5 * 1024 * 1024;
@@ -28,7 +29,8 @@ function validateRow(table: Table, value: unknown) {
   if (table === 'settings') {
     fields(row, ['id', 'value', 'updatedAt']);
     const ranges = { fontSize: [12, 48], lineHeight: [1, 3], readingWidth: [40, 90], rate: [0.5, 2] };
-    if (row.id === 'theme' && (row.value === 'light' || row.value === 'dark' || row.value === 'system') && time(row.updatedAt)) return;
+    if (row.id === 'focus' && typeof row.value === 'boolean' && time(row.updatedAt)) return;
+    if (row.id === 'theme' && isTheme(row.value) && time(row.updatedAt)) return;
     if (typeof row.id === 'string' && Object.hasOwn(ranges, row.id) && typeof row.value === 'number' && time(row.updatedAt)) {
       const [min, max] = ranges[row.id as keyof typeof ranges];
       if (row.value >= min && row.value <= max) return;

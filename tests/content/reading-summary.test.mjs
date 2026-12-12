@@ -20,7 +20,7 @@ test('new article admission rejects missing, placeholder and empty reading summa
 
 test('all formal release articles carry a bound Chinese reading summary for every level', async () => {
   const manifest = await readJson('release-content/manifest.json');
-  assert.equal(manifest.articles.length, 100);
+  assert.equal(manifest.articles.length, 200);
   const ids = new Set();
   const levels = {};
   for (const entry of manifest.articles) {
@@ -38,6 +38,6 @@ test('all formal release articles carry a bound Chinese reading summary for ever
     assert(!Object.hasOwn(entry, 'reading_summary_zh'), `summary leaked into library listing: ${entry.id}`);
     levels[entry.level] = (levels[entry.level] ?? 0) + 1;
   }
-  assert.deepEqual(levels, {A1:14,A2:20,B1:40,B2:24,C1:2});
+  assert.deepEqual(levels, {A1:20,A2:40,B1:70,B2:50,C1:16,C2:4});
   assert.equal(ids.size, manifest.articles.length);
 });

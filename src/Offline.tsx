@@ -7,7 +7,6 @@ export function Offline() {
   const [cache, setCache] = useState<Awaited<ReturnType<typeof offlineCache>>>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [dark, setDark] = useState(false);
   const {controller, install, message, revision} = useOfflineApp();
   const online = useOnline();
   useEffect(() => {
@@ -25,13 +24,7 @@ export function Offline() {
     finally { setBusy(false); }
   }
 
-  return <div className="app" data-theme={dark ? 'dark' : 'light'}>
-    <a className="skip" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus(); }}>跳到主要内容</a>
-    <header className="header"><a className="brand" href="#">EnglishReading</a>
-      <nav aria-label="页面导航"><a href="#/library">书库</a><a href="#/personal">我的阅读</a></nav>
-      <button className="theme" type="button" onClick={() => setDark(!dark)}>{dark ? '浅色' : '深色'}</button>
-    </header>
-    <main id="main" tabIndex={-1} className="library-main"><section className="section">
+  return <main id="main" tabIndex={-1} className="library-main"><section className="section">
       <h1>离线阅读</h1>
       <p role="status">{online ? '网络已连接' : '当前离线'}{message ? ' · ' + message : ''}</p>
       {install ? <button type="button" className="filter" onClick={() => { void installApp().catch(() => setError('安装未能启动，请使用浏览器菜单。')); }}>安装 EnglishReading</button>
@@ -55,8 +48,7 @@ export function Offline() {
           </li>)}</ul>
         </> : <p>暂无已缓存文章。联网阅读时会尝试自动保存。</p>}
       </> : <p>{controller ? '正在读取离线缓存…' : '离线功能尚未就绪。请联网打开或检查浏览器是否支持。'}</p>}
-    </section></main>
-  </div>;
+    </section></main>;
 }
 
 export function OfflineArticle({entry}: {entry: Entry}) {

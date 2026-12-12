@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './Icon';
 import { OfflineArticle } from './Offline';
 import { useOnline } from './offline-client';
 import { ReadingView } from './ReadingView';
@@ -86,7 +87,7 @@ function ArticleReading({ article }: { article: Article }) {
         } else setResumeNotice('文章已更新，原阅读位置不可用，已回到文章开头。');
       }
       track = () => {
-        if (restoring) return;
+        if (!rootRef.current || restoring) return;
         const visible = candidates.find(item => item.getBoundingClientRect().bottom > 100 && item.getBoundingClientRect().top < innerHeight);
         if (!visible) return;
         const sentenceId = visible.dataset.sentenceId!;
@@ -124,7 +125,7 @@ function ArticleReading({ article }: { article: Article }) {
   return <ReadingView readingSummary={article.reading_summary_zh} paragraphs={article.paragraphs} rootRef={rootRef} vocabulary={{isSaved, toggle: toggleVocabulary}}>
     {temporary && <p role="alert">本机存储不可用，当前仅为临时记录，关闭页面后可能丢失。请检查浏览器存储设置。</p>}
     {resumeNotice && <p role="status">{resumeNotice}</p>}
-    <div className="reader-actions"><button type="button" className="filter" onClick={() => { void (favorite ? remove('favorites', article.id) : put('favorites', {articleId: article.id, createdAt: new Date().toISOString()})); }}>{favorite ? '取消收藏文章' : '收藏文章'}</button>
+    <div className="reader-actions"><button type="button" className="filter" onClick={() => { void (favorite ? remove('favorites', article.id) : put('favorites', {articleId: article.id, createdAt: new Date().toISOString()})); }}><Icon name="bookmark" size={16} />{favorite ? '取消收藏文章' : '收藏文章'}</button>
     <button type="button" className="filter" disabled={savingCompleted} onClick={async () => {
       const next = !completed;
       completedRef.current = next;
@@ -133,7 +134,7 @@ function ArticleReading({ article }: { article: Article }) {
         await put('progress', {articleId: article.id, revision: article.revision, sentenceId: lastSentence.current || article.paragraphs[0].sentences[0].id, completed: next, updatedAt: new Date().toISOString()});
         setCompleted(next);
       } finally { setSavingCompleted(false); }
-    }}>{completed ? '取消标记已读' : '标记已读'}</button></div>
+    }}><Icon name="check" size={16} />{completed ? '取消标记已读' : '标记已读'}</button></div>
   </ReadingView>;
 }
 

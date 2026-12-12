@@ -1,3 +1,5 @@
+import { Site } from './Site';
+import { Settings } from './ReadingSettings';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Home } from './Home';
@@ -21,6 +23,12 @@ function AppRouter() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
+  return <Site hash={hash}><Page hash={hash} /></Site>;
+}
+
+function Page({hash}:{hash:string}) {
+  if (hash === '#/settings') return <Settings />;
+  if (hash === '#/vocab') return <Personal wordsOnly />;
   const grammar = /^#\/grammar(?:\/([a-z0-9-]+))?$/.exec(hash);
   if (grammar) return <Suspense fallback={<p role="status">正在打开练习…</p>}><GrammarPage key={hash} id={grammar[1]} /></Suspense>;
   const novel = /^#\/novel\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(hash);
